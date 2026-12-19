@@ -25,6 +25,7 @@ import com.nottin.app.ui.PdfUtils
 import com.nottin.app.ui.components.*
 import com.nottin.app.ui.fmtDate
 import com.nottin.app.ui.fmtDateTime
+import com.nottin.app.ui.fmtDay
 import com.nottin.app.ui.fmtPattern
 import com.nottin.app.ui.money
 import com.nottin.app.ui.plain
@@ -214,7 +215,7 @@ fun WorkDetailPage(data: AppData, id: String, nav: Nav) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Outlined.CalendarToday, null, tint = NColors.Muted, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Added ${fmtDate(w.createdAt)}", color = NColors.Muted, fontSize = 13.sp)
+                            Text("Added: ${fmtDay(w.createdAt)}", color = NColors.Muted, fontSize = 13.sp)
                         }
                     }
                     if (w.finished) {
@@ -222,7 +223,7 @@ fun WorkDetailPage(data: AppData, id: String, nav: Nav) {
                             Icon(Icons.Outlined.CheckCircle, null, tint = NColors.Green, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                w.completedAt?.let { "Completed ${fmtDate(it)}" } ?: "Completed",
+                                "Finished: ${w.completedAt?.takeIf { it > 0L }?.let { fmtDay(it) } ?: "—"}",
                                 color = NColors.Green,
                                 fontSize = 13.sp,
                             )

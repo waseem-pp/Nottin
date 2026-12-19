@@ -348,8 +348,8 @@ object Repo {
         finished = d.getBoolean("finished") ?: false,
         description = d.getString("description") ?: "",
         dueDate = d.getLong("dueDate"),
-        createdAt = d.getLong("createdAt") ?: 0L,
-        completedAt = d.getLong("completedAt"),
+        createdAt = d.getLong("createdAt") ?: d.getLong("created_at") ?: 0L,
+        completedAt = (d.getLong("completedAt") ?: d.getLong("completed_at"))?.takeIf { it > 0L },
     )
 
     private fun toExpense(d: DocumentSnapshot) = Expense(

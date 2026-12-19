@@ -90,7 +90,7 @@ object PdfUtils {
             c.drawText("Invoice #: $invNo", PAGE_W - MARGIN, y, paint(10f, muted, align = Paint.Align.RIGHT))
             y += 15f
             c.drawText(issuerEmail.ifBlank { Repo.SUPPORT_EMAIL }, MARGIN, y, paint(10f, muted))
-            c.drawText("Issued Date: ${fmtDate(now)}", PAGE_W - MARGIN, y, paint(10f, dark, bold = true, align = Paint.Align.RIGHT))
+            c.drawText("Issued Date: ${fmtDay(now)}", PAGE_W - MARGIN, y, paint(10f, dark, bold = true, align = Paint.Align.RIGHT))
             val wa = Repo.SUPPORT_WHATSAPP
             if (wa.filter { it.isDigit() }.length >= 10 && !wa.contains("X")) {
                 y += 14f
@@ -151,10 +151,10 @@ object PdfUtils {
                     w.pending > 0 -> "Cash Due"
                     else -> "Done & Paid"
                 }
-                val doneStr = if (w.completedAt != null) "Completed: ${fmtDate(w.completedAt)}" else "Completed"
+                val completionDateText = w.completedAt?.takeIf { it > 0L }?.let { fmtDay(it) } ?: "—"
                 c.drawText("${idx + 1}", MARGIN + 6f, y + 12f, rowPaint)
                 c.drawText(trimToWidth("${w.title} (${w.category})", rowPaint, 198f), MARGIN + 28f, y + 12f, rowPaint)
-                c.drawText(trimToWidth(doneStr, subPaint, 198f), MARGIN + 28f, y + 24f, subPaint)
+                c.drawText(completionDateText, MARGIN + 28f, y + 24f, subPaint)
                 c.drawText(statusStr, MARGIN + 235f, y + 12f, paint(9f, if (w.pending > 0 || !w.finished || w.amount <= 0) amber else green, bold = true))
                 c.drawText(if (w.amount > 0) fmtMoney(w.amount) else "TBD", MARGIN + 365f, y + 12f, paint(10f, if (w.amount > 0) dark else muted, align = Paint.Align.RIGHT))
                 c.drawText(fmtMoney(w.received), MARGIN + 445f, y + 12f, paint(10f, green, align = Paint.Align.RIGHT))
@@ -244,7 +244,7 @@ object PdfUtils {
             c.drawText(monthLabel, PAGE_W - MARGIN, y, paint(16f, dark, bold = true, align = Paint.Align.RIGHT))
             y += 18f
             c.drawText(userName.ifBlank { userEmail }, MARGIN, y, paint(10.5f, dark, bold = true))
-            c.drawText("Present Date: ${fmtDate(now)}", PAGE_W - MARGIN, y, paint(10f, dark, bold = true, align = Paint.Align.RIGHT))
+            c.drawText("Present Date: ${fmtDay(now)}", PAGE_W - MARGIN, y, paint(10f, dark, bold = true, align = Paint.Align.RIGHT))
             if (userEmail.isNotBlank()) {
                 y += 14f
                 c.drawText(userEmail, MARGIN, y, paint(10f, muted))
@@ -295,7 +295,7 @@ object PdfUtils {
             y += 24f
         } else {
             worksInMonth.forEachIndexed { idx, w ->
-                if (y > PAGE_H - 110f) {
+                if (y > PAGE_H - 120f) {
                     newPage()
                     drawTableHeader()
                 }
@@ -308,21 +308,17 @@ object PdfUtils {
                     w.pending > 0 -> "Cash Pending"
                     else -> "Completed"
                 }
-                val addedStr = if (w.createdAt > 0L) "Added: ${fmtPattern(w.createdAt, "dd MMM yy")}" else ""
-                val completedStr = when {
-                    w.finished && w.completedAt != null -> "Done: ${fmtPattern(w.completedAt, "dd MMM yy")}"
-                    w.finished -> "Completed"
-                    else -> "Pending"
-                }
-                val dateMeta = if (addedStr.isNotEmpty()) "$addedStr • $completedStr" else completedStr
+                val addedStr = "Added: ${w.createdAt.takeIf { it > 0L }?.let { fmtDay(it) } ?: "—"}"
+                val finishedStr = "Finished: ${if (w.finished) w.completedAt?.takeIf { it > 0L }?.let { fmtDay(it) } ?: "—" else "—"}"
                 c.drawText("${idx + 1}", MARGIN + 6f, y + 12f, rowPaint)
                 c.drawText(trimToWidth("${w.title} • ${clientNameLookup(w)}", rowPaint, 198f), MARGIN + 26f, y + 12f, rowPaint)
-                c.drawText(trimToWidth(dateMeta, subPaint, 198f), MARGIN + 26f, y + 24f, subPaint)
+                c.drawText(addedStr, MARGIN + 26f, y + 24f, subPaint)
+                c.drawText(finishedStr, MARGIN + 26f, y + 35f, subPaint)
                 c.drawText(statusStr, MARGIN + 235f, y + 12f, paint(9f, if (!w.finished || w.pending > 0 || w.amount <= 0) amber else green, bold = true))
                 c.drawText(if (w.amount > 0) fmtMoney(w.amount) else "TBD", MARGIN + 365f, y + 12f, paint(10f, if (w.amount > 0) dark else muted, align = Paint.Align.RIGHT))
                 c.drawText(fmtMoney(w.received), MARGIN + 445f, y + 12f, paint(10f, green, align = Paint.Align.RIGHT))
                 c.drawText(if (w.amount > 0) fmtMoney(w.pending) else "TBD", PAGE_W - MARGIN - 6f, y + 12f, paint(10f, if (w.pending > 0) amber else muted, bold = w.pending > 0, align = Paint.Align.RIGHT))
-                y += 32f
+                y += 42f
                 c.drawLine(MARGIN, y, PAGE_W - MARGIN, y, linePaint)
                 y += 6f
             }

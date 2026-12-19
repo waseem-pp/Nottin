@@ -18,6 +18,7 @@ private val inr = NumberFormat.getCurrencyInstance(Locale("en", "IN")).apply {
 
 fun money(v: Double): String = inr.format(v)
 fun fmtDate(millis: Long): String = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()).format(Date(millis))
+fun fmtDay(millis: Long): String = SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date(millis))
 fun fmtDateTime(millis: Long): String = SimpleDateFormat("MMM d, yyyy • h:mm a", Locale.getDefault()).format(Date(millis))
 fun fmtPattern(millis: Long, pattern: String): String = SimpleDateFormat(pattern, Locale.getDefault()).format(Date(millis))
 

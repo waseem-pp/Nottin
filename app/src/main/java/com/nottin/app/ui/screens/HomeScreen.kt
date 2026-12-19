@@ -27,7 +27,7 @@ import com.nottin.app.data.Repo
 import com.nottin.app.data.Stats
 import com.nottin.app.data.Work
 import com.nottin.app.ui.components.*
-import com.nottin.app.ui.fmtDate
+import com.nottin.app.ui.fmtDay
 import com.nottin.app.ui.greeting
 import com.nottin.app.ui.money
 import com.nottin.app.ui.shown
@@ -196,7 +196,7 @@ private fun StatusIconBadge(icon: ImageVector, pending: Boolean, neutral: Boolea
 
 /** Work card used on Home, Works and Client pages. Uses theme-matched gradient tile + clock/wallet status icons. */
 @Composable
-fun WorkRow(w: Work, clientName: String, showAmount: Boolean = true, onClick: () -> Unit) {
+fun WorkRow(w: Work, clientName: String, showAmount: Boolean = true, showBothDates: Boolean = false, onClick: () -> Unit) {
     val p = NColors.palette
     ListCard(onClick) {
         CategoryTile(w.category, 54.dp)
@@ -204,15 +204,22 @@ fun WorkRow(w: Work, clientName: String, showAmount: Boolean = true, onClick: ()
         Column(Modifier.weight(1f)) {
             Text(w.title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(clientName, color = p.muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val dateSummary = buildString {
-                if (w.createdAt > 0L) append("Added ${fmtDate(w.createdAt)}")
-                if (w.finished && w.completedAt != null) {
-                    if (isNotEmpty()) append(" • ")
-                    append("Done ${fmtDate(w.completedAt)}")
+            val addedText = w.createdAt.takeIf { it > 0L }?.let { fmtDay(it) } ?: "—"
+            val finishedText = if (w.finished) w.completedAt?.takeIf { it > 0L }?.let { fmtDay(it) } ?: "—" else "—"
+            if (showBothDates) {
+                Text("Added: $addedText", color = p.muted.copy(alpha = 0.85f), fontSize = 11.sp, maxLines = 1)
+                Text("Finished: $finishedText", color = if (w.finished && w.completedAt != null) p.green else p.muted.copy(alpha = 0.85f), fontSize = 11.sp, maxLines = 1)
+            } else {
+                val dateSummary = buildString {
+                    if (w.createdAt > 0L) append("Added: $addedText")
+                    if (w.finished && w.completedAt != null) {
+                        if (isNotEmpty()) append(" • ")
+                        append("Finished: $finishedText")
+                    }
                 }
-            }
-            if (dateSummary.isNotEmpty()) {
-                Text(dateSummary, color = p.muted.copy(alpha = 0.8f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (dateSummary.isNotEmpty()) {
+                    Text(dateSummary, color = p.muted.copy(alpha = 0.8f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
             if (showAmount) {
                 val amtText = when {
