@@ -32,10 +32,15 @@ jobs:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then
-            echo "$GOOGLE_SERVICES_JSON" | tr -d '\r\n' | base64 -d > app/google-services.json
+            trimmed="$(printf '%s' "$GOOGLE_SERVICES_JSON" | sed 's/^[[:space:]]*//')"
+            if [ "${trimmed#\{}" != "$trimmed" ]; then
+              printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            else
+              printf '%s' "$GOOGLE_SERVICES_JSON" | tr -d ' \t\r\n' | base64 -d > app/google-services.json
+            fi
           fi
-          if [ ! -f app/google-services.json ]; then
-            echo "Error: app/google-services.json is missing. Add GOOGLE_SERVICES_JSON to GitHub Secrets."
+          if [ ! -s app/google-services.json ]; then
+            echo "Error: app/google-services.json is missing or invalid. Paste raw google-services.json or Base64 into GOOGLE_SERVICES_JSON secret."
             exit 1
           fi
 
@@ -47,7 +52,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > app/release.jks
+            printf '%s' "$KEYSTORE_BASE64" | tr -d ' \t\r\n' | base64 -d > app/release.jks
             gradle assembleRelease --no-daemon \
               -Pandroid.injected.signing.store.file="$PWD/app/release.jks" \
               -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
