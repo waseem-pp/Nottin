@@ -35,6 +35,8 @@ object Prefs {
         private set
     var appTheme by mutableStateOf(AppTheme.MIDNIGHT_PURPLE)
         private set
+    var notifiedUpdateVersion by mutableStateOf("")
+        private set
 
     fun init(ctx: Context) {
         if (sp != null) return
@@ -47,6 +49,7 @@ object Prefs {
         reminderMinutes = p.getInt("reminder_minutes", 300).coerceAtLeast(15)
         val savedTheme = p.getString("app_theme", AppTheme.MIDNIGHT_PURPLE.id)
         appTheme = AppTheme.entries.find { it.id == savedTheme } ?: AppTheme.MIDNIGHT_PURPLE
+        notifiedUpdateVersion = p.getString("notified_update_ver", "") ?: ""
         val w = p.getLong("welcome_at", 0L)
         if (w == 0L) {
             val now = System.currentTimeMillis()
@@ -69,5 +72,9 @@ object Prefs {
     fun updateTheme(theme: AppTheme) {
         appTheme = theme
         sp?.edit()?.putString("app_theme", theme.id)?.apply()
+    }
+    fun markUpdateNotified(version: String) {
+        notifiedUpdateVersion = version
+        sp?.edit()?.putString("notified_update_ver", version)?.apply()
     }
 }

@@ -64,14 +64,24 @@ jobs:
             cp app/build/outputs/apk/debug/app-debug.apk "Nottin-v1.0.${{ github.run_number }}.apk"
           fi
 
+      - name: Prepare Release Description
+        id: notes
+        run: |
+          MSG="$(git log -1 --pretty=%B)"
+          {
+            echo "body<<EOF"
+            echo "What's new in Nottin v1.0.${{ github.run_number }}:"
+            echo ""
+            printf '%s\n' "$MSG" | sed -E 's/^(feat|fix|chore|docs|refactor|style)(\([^)]*\))?:\s*//I'
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: "v1.0.${{ github.run_number }}"
           name: "Nottin v1.0.${{ github.run_number }}"
-          body: |
-            Automatic build from commit `${{ github.sha }}` on `${{ github.ref_name }}`.
-            ${{ github.event.head_commit.message }}
+          body: ${{ steps.notes.outputs.body }}
           files: "Nottin-v1.0.${{ github.run_number }}.apk"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

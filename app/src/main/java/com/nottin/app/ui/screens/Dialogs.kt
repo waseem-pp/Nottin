@@ -137,10 +137,15 @@ fun AppUpdateDialog(update: AppUpdate, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = { if (!downloading) onDismiss() },
         containerColor = NColors.Surface,
-        title = { Text("Update Available • v${update.versionName}", color = Color.White, fontWeight = FontWeight.Bold) },
+        title = {
+            Text(
+                if (downloading) "Updating Nottin…" else "Update Available • v${update.versionName}",
+                color = Color.White,
+                fontWeight = FontWeight.Bold,
+            )
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(update.notes, color = NColors.Muted, fontSize = 13.sp)
                 if (downloading) {
                     LinearProgressIndicator(
                         progress = { progress },
@@ -148,29 +153,32 @@ fun AppUpdateDialog(update: AppUpdate, onDismiss: () -> Unit) {
                         color = NColors.Primary,
                         trackColor = NColors.Surface2,
                     )
-                    Text("Downloading… ${(progress * 100).toInt()}%", color = NColors.Light, fontSize = 12.sp)
+                    Text("Updating… ${(progress * 100).toInt()}%", color = NColors.Light, fontSize = 13.sp)
+                } else {
+                    Text("A new version is ready to install.", color = NColors.Muted, fontSize = 13.sp)
                 }
                 err?.let { ErrorText(it) }
             }
         },
         confirmButton = {
-            TextButton(
-                enabled = !downloading,
-                onClick = {
-                    downloading = true
-                    err = null
-                    scope.launch {
-                        try {
-                            AppUpdater.downloadAndInstall(ctx, update.apkUrl) { progress = it }
-                            downloading = false
-                            onDismiss()
-                        } catch (e: Exception) {
-                            downloading = false
-                            err = friendly(e)
+            if (!downloading) {
+                TextButton(
+                    onClick = {
+                        downloading = true
+                        err = null
+                        scope.launch {
+                            try {
+                                AppUpdater.downloadAndInstall(ctx, update.apkUrl, update.apkSize) { progress = it }
+                                downloading = false
+                                onDismiss()
+                            } catch (e: Exception) {
+                                downloading = false
+                                err = friendly(e)
+                            }
                         }
-                    }
-                },
-            ) { Text(if (downloading) "Downloading…" else "Update Now", color = NColors.Light) }
+                    },
+                ) { Text("Update Now", color = NColors.Light) }
+            }
         },
         dismissButton = {
             if (!downloading) {

@@ -70,6 +70,7 @@ class AppData {
     var works by mutableStateOf<List<Work>>(emptyList())
     var expenses by mutableStateOf<List<Expense>>(emptyList())
     var notices by mutableStateOf<List<Notice>>(emptyList())
+    var updateNotice by mutableStateOf<Notice?>(null)
     var loaded by mutableStateOf(false)
     var error by mutableStateOf<String?>(null)
 
@@ -92,7 +93,7 @@ class AppData {
         }
 
     val allNotices: List<Notice>
-        get() = (notices + welcomeNotice).sortedByDescending { it.createdAt }
+        get() = (notices + listOfNotNull(updateNotice) + welcomeNotice).sortedByDescending { it.createdAt }
 
     val unreadNotices: Int
         get() = allNotices.count { it.createdAt > Prefs.noticesSeenAt && it.createdAt > Prefs.noticesClearedAt }
@@ -111,7 +112,20 @@ fun MainShell(onLogout: () -> Unit) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !WorkReminderScheduler.hasNotificationPermission(ctx)) {
             askNotificationPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
-        pendingUpdate = runCatching { AppUpdater.checkForUpdate(ctx) }.getOrNull()
+        val latest = runCatching { AppUpdater.fetchLatestRelease(ctx) }.getOrNull()
+        if (latest != null) {
+            data.updateNotice = Notice(
+                id = "release_${latest.versionName}",
+                title = if (latest.isNewer) "Update Available • v${latest.versionName}" else "What's New in v${latest.versionName}",
+                body = latest.description,
+                type = "update",
+                createdAt = latest.publishedAt,
+            )
+            if (latest.isNewer) {
+                pendingUpdate = latest
+                AppUpdater.notifyUpdateIfNeeded(ctx, latest)
+            }
+        }
     }
 
     DisposableEffect(Unit) {
