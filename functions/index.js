@@ -1,4 +1,4 @@
-// Nottin backend: email OTP (sent from Gmail), single-device session, ₹249 Razorpay payment.
+// Nottin backend: email OTP (sent from Gmail), single-device session, ₹99 Razorpay payment.
 // The app can never mark itself as "paid" — only this code can (see firestore.rules).
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { defineSecret } = require("firebase-functions/params");
@@ -10,7 +10,7 @@ const nodemailer = require("nodemailer");
 admin.initializeApp();
 const RAZORPAY_KEY_ID = defineSecret("RAZORPAY_KEY_ID");
 const RAZORPAY_KEY_SECRET = defineSecret("RAZORPAY_KEY_SECRET");
-const PRICE_PAISE = 24900; // ₹249
+const PRICE_PAISE = 9900; // ₹99
 const GMAIL_USER = defineSecret("GMAIL_USER");                 // e.g. nottin.app@gmail.com
 const GMAIL_APP_PASSWORD = defineSecret("GMAIL_APP_PASSWORD"); // 16-char Google App Password
 const OTP_TTL_MS = 10 * 60 * 1000;   // code valid for 10 minutes

@@ -148,7 +148,7 @@ fun SignupScreen(onGoogle: suspend () -> Unit, toLogin: () -> Unit) {
                 "Sign up with your Google account",
                 "Set a password (8+ characters)",
                 "Verify with an OTP sent to your Gmail",
-                "Pay ₹249 once by UPI — lifetime access",
+                "Pay ₹${Repo.PRICE} once by UPI — lifetime access",
             )
             steps.forEachIndexed { i, s ->
                 Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {

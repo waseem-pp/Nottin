@@ -30,7 +30,7 @@ sealed interface Route {
 
 /**
  * Flow:  Login/Signup (Google) -> Setup (password, first time) -> Email OTP
- *        -> server claims single-device session -> Payment (₹249 once) -> Home
+ *        -> server claims single-device session -> Payment (₹99 once) -> Home
  */
 @Composable
 fun AppRoot() {

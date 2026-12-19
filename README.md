@@ -5,7 +5,7 @@ Kotlin + Jetpack Compose · Firebase Auth/Firestore (free) · Render server · B
 ## What's inside
 - **Login / Signup** with Google → set 8+ char password (+ repeat) → **OTP sent to their Gmail**
 - **Login with email + password** also works (email OTP is asked on every login)
-- **₹249 one-time UPI payment** — user scans your QR, enters the transaction ID, you approve it in the in-app **Admin** screen
+- **₹99 one-time UPI payment** — user scans your QR, enters the transaction ID, you approve it in the in-app **Admin** screen
 - **One device at a time** — newest login wins, the old phone is logged out automatically
 - Clients (company/person) → works with **amount, received, pending, done/pending, optional due date**
 - Add more work to the same client, add part-payments, overdue warnings, search & filters

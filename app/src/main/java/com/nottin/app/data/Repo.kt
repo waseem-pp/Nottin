@@ -6,7 +6,9 @@ import android.os.Build
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.Firebase
 import com.google.firebase.auth.EmailAuthProvider
@@ -36,7 +38,7 @@ import java.util.UUID
  *  - Google sign-in, password, email OTP
  *  - single-device session
  *  - email OTP (via our free Render server)
- *  - ₹249 UPI payment, approved by admin
+ *  - ₹99 UPI payment, approved by admin
  *  - clients & works (Firestore)
  */
 object Repo {
@@ -100,14 +102,19 @@ object Repo {
     // ---------------- AUTH ----------------
 
     suspend fun signInWithGoogle(activity: Activity) {
-        val option = GetGoogleIdOption.Builder()
-            .setFilterByAuthorizedAccounts(false)
-            .setAutoSelectEnabled(false)
-            // generated automatically from google-services.json
-            .setServerClientId(activity.getString(R.string.default_web_client_id))
-            .build()
-        val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
-        val result = CredentialManager.create(activity).getCredential(activity, request)
+        val cm = CredentialManager.create(activity)
+        val clientId = activity.getString(R.string.default_web_client_id)
+        val result = try {
+            val explicitOption = GetSignInWithGoogleOption.Builder(clientId).build()
+            cm.getCredential(activity, GetCredentialRequest.Builder().addCredentialOption(explicitOption).build())
+        } catch (_: NoCredentialException) {
+            val fallbackOption = GetGoogleIdOption.Builder()
+                .setFilterByAuthorizedAccounts(false)
+                .setAutoSelectEnabled(false)
+                .setServerClientId(clientId)
+                .build()
+            cm.getCredential(activity, GetCredentialRequest.Builder().addCredentialOption(fallbackOption).build())
+        }
         val cred = result.credential
         if (cred is CustomCredential && cred.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
             val idToken = GoogleIdTokenCredential.createFrom(cred.data).idToken
@@ -166,7 +173,7 @@ object Repo {
         auth.signOut()
     }
 
-    // ---------------- PAYMENT (₹249 via UPI, approved by admin) ----------------
+    // ---------------- PAYMENT (₹99 via UPI, approved by admin) ----------------
 
     // ---------------- ADMINS ----------------
     // Main admin = ADMIN_EMAIL. Extra admins = documents in the "admins" collection (document id = their Gmail).

@@ -316,7 +316,7 @@ fun GrowthChip(pct: Int?, goodWhenUp: Boolean = true) {
 fun LiveDot() {
     val t = rememberInfiniteTransition(label = "live")
     val a by t.animateFloat(0.3f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "a")
-    Box(Modifier.size(8.dp).alpha(a).clip(CircleShape).background(NColors.Green))
+    Box(Modifier.size(8.dp).alpha(a).clip(CircleShape).background(NColors.palette.liveDot))
 }
 
 // ---------------------------------------------------------------- form fields

@@ -50,6 +50,8 @@ import com.nottin.app.ui.friendly
 import com.nottin.app.ui.money
 import com.nottin.app.ui.moneyShort
 import com.nottin.app.ui.theme.NColors
+import com.nottin.app.ui.theme.ThemePalette
+import com.nottin.app.ui.theme.paletteFor
 import kotlinx.coroutines.launch
 
 const val APP_VERSION = "1.0.0"
@@ -498,16 +500,51 @@ fun PrivacyPage(data: AppData, nav: Nav, onLogout: () -> Unit) {
 // ------------------------------------------------------------------ APPEARANCE
 
 @Composable
+private fun ThemePreviewIcon(tp: ThemePalette) {
+    val boxShape = RoundedCornerShape(14.dp)
+    Box(
+        Modifier.size(48.dp).clip(boxShape)
+            .background(Brush.linearGradient(tp.heroGradient))
+            .border(1.dp, Brush.linearGradient(tp.heroBorder), boxShape)
+            .padding(7.dp),
+    ) {
+        // Top mini live pill & accent bar
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(6.dp).clip(CircleShape).background(tp.liveDot))
+            Spacer(Modifier.width(4.dp))
+            Box(
+                Modifier.height(5.dp).weight(1f).clip(RoundedCornerShape(3.dp))
+                    .background(Brush.horizontalGradient(tp.tileGradient)),
+            )
+        }
+        // Bottom mini glass card & accent dot
+        Row(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier.weight(1f).height(14.dp).clip(RoundedCornerShape(5.dp))
+                    .background(Brush.linearGradient(tp.cardGradient))
+                    .border(0.75.dp, tp.cardBorder, RoundedCornerShape(5.dp)),
+            )
+            Box(
+                Modifier.size(14.dp).clip(CircleShape)
+                    .background(Brush.verticalGradient(tp.activeTabGradient))
+                    .border(0.75.dp, tp.activeTabBorder, CircleShape),
+            )
+        }
+    }
+}
+
+@Composable
 fun AppearancePage(nav: Nav) {
     PageColumn {
         PageHeader("Appearance", onBack = nav.pop)
         Text("Theme", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp))
         AppTheme.entries.forEach { theme ->
             val selected = Prefs.appTheme == theme
-            val swatch = when (theme) {
-                AppTheme.MIDNIGHT_PURPLE -> listOf(Color(0xFFA855F7), Color(0xFF6D28D9))
-                AppTheme.OBSIDIAN_DARK -> listOf(Color(0xFF6B707D), Color(0xFF14161B))
-            }
+            val tp = paletteFor(theme)
             val shape = RoundedCornerShape(20.dp)
             Row(
                 Modifier.fillMaxWidth().clip(shape)
@@ -518,22 +555,10 @@ fun AppearancePage(nav: Nav) {
                         shape = shape,
                     )
                     .popClickable(pressedScale = 0.97f) { Prefs.updateTheme(theme) }
-                    .padding(16.dp),
+                    .padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
-                    Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
-                        .background(Brush.linearGradient(swatch))
-                        .border(1.dp, Color(0x55FFFFFF), RoundedCornerShape(14.dp)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        if (theme == AppTheme.MIDNIGHT_PURPLE) Icons.Outlined.AutoAwesome else Icons.Outlined.Contrast,
-                        null,
-                        tint = Color.White,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
+                ThemePreviewIcon(tp)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(theme.label, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
@@ -737,12 +762,12 @@ fun AboutPage(nav: Nav) {
         MenuRow(
             Icons.Outlined.SystemUpdate,
             "Check for Updates",
-            updateStatus ?: "Auto-updates from GitHub Releases",
+            updateStatus ?: "Tap to check for updates",
             trailing = if (checkingUpdate) "Checking…" else "v$installedVersion",
         ) {
             if (!checkingUpdate) {
                 checkingUpdate = true
-                updateStatus = "Checking GitHub for latest version…"
+                updateStatus = "Checking..."
                 scope.launch {
                     val found = runCatching { AppUpdater.checkForUpdate(ctx) }.getOrNull()
                     checkingUpdate = false

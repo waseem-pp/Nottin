@@ -11,6 +11,10 @@ import androidx.compose.runtime.setValue
 enum class AppTheme(val id: String, val label: String, val subtitle: String) {
     MIDNIGHT_PURPLE("purple", "Midnight Purple", "Deep violet glass & glowing purple accents"),
     OBSIDIAN_DARK("obsidian", "Obsidian Dark", "Monochrome black glass & silver-slate finish"),
+    OBSIDIAN_BLUE("blue", "Obsidian Blue", "Midnight navy glass & electric cobalt-cyan glow"),
+    EMERALD_NOIR("emerald", "Emerald Noir", "Carbon-emerald glass & luminous mint accents"),
+    AMBER_GOLD("amber", "Amber Gold", "Onyx-charcoal glass & warm champagne gold"),
+    CRIMSON_SLATE("crimson", "Crimson Slate", "Dark slate glass & refined ruby-rose glow"),
 }
 
 /** Small settings saved on the phone. */

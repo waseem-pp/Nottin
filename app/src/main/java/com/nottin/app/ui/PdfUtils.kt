@@ -151,12 +151,10 @@ object PdfUtils {
                     w.pending > 0 -> "Cash Due"
                     else -> "Done & Paid"
                 }
-                val addStr = if (w.createdAt > 0L) "Added: ${fmtPattern(w.createdAt, "dd MMM yy")}" else ""
                 val doneStr = if (w.completedAt != null) "Completed: ${fmtPattern(w.completedAt, "dd MMM yy")}" else "Completed"
-                val dateLine = if (addStr.isNotEmpty()) "$addStr • $doneStr" else doneStr
                 c.drawText("${idx + 1}", MARGIN + 6f, y + 12f, rowPaint)
                 c.drawText(trimToWidth("${w.title} (${w.category})", rowPaint, 198f), MARGIN + 28f, y + 12f, rowPaint)
-                c.drawText(trimToWidth(dateLine, subPaint, 198f), MARGIN + 28f, y + 24f, subPaint)
+                c.drawText(trimToWidth(doneStr, subPaint, 198f), MARGIN + 28f, y + 24f, subPaint)
                 c.drawText(statusStr, MARGIN + 235f, y + 12f, paint(9f, if (w.pending > 0 || !w.finished || w.amount <= 0) amber else green, bold = true))
                 c.drawText(if (w.amount > 0) fmtMoney(w.amount) else "TBD", MARGIN + 365f, y + 12f, paint(10f, if (w.amount > 0) dark else muted, align = Paint.Align.RIGHT))
                 c.drawText(fmtMoney(w.received), MARGIN + 445f, y + 12f, paint(10f, green, align = Paint.Align.RIGHT))
