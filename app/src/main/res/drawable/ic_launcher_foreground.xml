@@ -1,0 +1,91 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Back wallet flap (tilted behind top edge) -->
+    <path
+        android:pathData="M34,40 L63.5,27.5 C66.2,26.4 69.2,27.9 70.1,30.7 L71.8,36.2 L34,42.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="36"
+                android:startY="30"
+                android:endX="70"
+                android:endY="42">
+                <item android:offset="0.0" android:color="#9F67FF" />
+                <item android:offset="1.0" android:color="#5B21B6" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle bright edge on back flap -->
+    <path
+        android:pathData="M36,39.4 L63.5,27.8 C65.8,26.8 68.4,27.8 69.4,29.8"
+        android:strokeWidth="1.1"
+        android:strokeColor="#66E9D5FF"
+        android:strokeLineCap="round" />
+
+    <!-- Front diagonal-cut wallet body -->
+    <path
+        android:pathData="M28,44.8 C28,41.6 30.3,38.9 33.5,38.4 L74.2,32.2 C77.9,31.6 80.1,35.9 77.4,38.6 L36.4,73.5 C32.6,76.8 28,74.1 28,69.1 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="68"
+                android:startY="32"
+                android:endX="30"
+                android:endY="74">
+                <item android:offset="0.0" android:color="#F3E8FF" />
+                <item android:offset="0.35" android:color="#C084FC" />
+                <item android:offset="0.75" android:color="#8B5CF6" />
+                <item android:offset="1.0" android:color="#6D28D9" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Glossy top lip highlight on front wallet -->
+    <path
+        android:pathData="M31.5,39.5 L74.2,33.0 C75.8,32.8 77.2,33.6 77.5,35.0"
+        android:strokeWidth="1.6"
+        android:strokeColor="#CCFFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- Rising zigzag growth arrow line -->
+    <path
+        android:pathData="M45.5,77.2 L56.8,65.5 L62.5,70.2 L75.2,57.0"
+        android:strokeWidth="5.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="77"
+                android:startY="54"
+                android:endX="45"
+                android:endY="78">
+                <item android:offset="0.0" android:color="#F3E8FF" />
+                <item android:offset="0.55" android:color="#A855F7" />
+                <item android:offset="1.0" android:color="#6D28D9" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Growth arrowhead -->
+    <path
+        android:pathData="M68.2,55.5 L78.8,53.4 C79.8,53.2 80.6,54.1 80.3,55.1 L77.6,65.2 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="80"
+                android:startY="53"
+                android:endX="68"
+                android:endY="65">
+                <item android:offset="0.0" android:color="#F5F3FF" />
+                <item android:offset="1.0" android:color="#A855F7" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>
