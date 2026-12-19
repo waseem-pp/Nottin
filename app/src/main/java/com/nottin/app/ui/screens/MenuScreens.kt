@@ -44,6 +44,7 @@ import com.nottin.app.data.Stats
 import com.nottin.app.data.WorkReminderScheduler
 import com.nottin.app.ui.PdfUtils
 import com.nottin.app.ui.components.*
+import com.nottin.app.ui.fmtDate
 import com.nottin.app.ui.fmtDateTime
 import com.nottin.app.ui.fmtPattern
 import com.nottin.app.ui.friendly
@@ -290,6 +291,7 @@ fun SummaryPage(data: AppData, nav: Nav) {
             }
         }
         GlassCard {
+            SummaryLine("Present date", fmtDate(System.currentTimeMillis()))
             SummaryLine("Works added", "${added.size}")
             SummaryLine("Total works amount", money(totalWorksAmount))
             SummaryLine("Pending from month works", money(added.sumOf { it.pending }))
@@ -298,6 +300,12 @@ fun SummaryPage(data: AppData, nav: Nav) {
             SummaryLine("Biggest expense", topExpense?.let { "${it.first} • ${money(it.second)}" } ?: "—")
         }
         PrimaryButton("Print Month Works Amount ($monthLabel)", onClick = { printDialog = true })
+        if (added.isNotEmpty()) {
+            SectionHeader("Works in $monthLabel (${added.size})")
+            added.forEach { w ->
+                WorkRow(w, data.clientName(w)) { nav.push(Page.WorkDetail(w.id)) }
+            }
+        }
         Spacer(Modifier.height(12.dp))
     }
 

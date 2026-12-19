@@ -90,7 +90,7 @@ object PdfUtils {
             c.drawText("Invoice #: $invNo", PAGE_W - MARGIN, y, paint(10f, muted, align = Paint.Align.RIGHT))
             y += 15f
             c.drawText(issuerEmail.ifBlank { Repo.SUPPORT_EMAIL }, MARGIN, y, paint(10f, muted))
-            c.drawText("Date: ${fmtDate(now)}", PAGE_W - MARGIN, y, paint(10f, muted, align = Paint.Align.RIGHT))
+            c.drawText("Issued Date: ${fmtDate(now)}", PAGE_W - MARGIN, y, paint(10f, dark, bold = true, align = Paint.Align.RIGHT))
             val wa = Repo.SUPPORT_WHATSAPP
             if (wa.filter { it.isDigit() }.length >= 10 && !wa.contains("X")) {
                 y += 14f
@@ -151,7 +151,7 @@ object PdfUtils {
                     w.pending > 0 -> "Cash Due"
                     else -> "Done & Paid"
                 }
-                val doneStr = if (w.completedAt != null) "Completed: ${fmtPattern(w.completedAt, "dd MMM yy")}" else "Completed"
+                val doneStr = if (w.completedAt != null) "Completed: ${fmtDate(w.completedAt)}" else "Completed"
                 c.drawText("${idx + 1}", MARGIN + 6f, y + 12f, rowPaint)
                 c.drawText(trimToWidth("${w.title} (${w.category})", rowPaint, 198f), MARGIN + 28f, y + 12f, rowPaint)
                 c.drawText(trimToWidth(doneStr, subPaint, 198f), MARGIN + 28f, y + 24f, subPaint)
@@ -244,7 +244,7 @@ object PdfUtils {
             c.drawText(monthLabel, PAGE_W - MARGIN, y, paint(16f, dark, bold = true, align = Paint.Align.RIGHT))
             y += 18f
             c.drawText(userName.ifBlank { userEmail }, MARGIN, y, paint(10.5f, dark, bold = true))
-            c.drawText("Printed: ${fmtDate(now)}", PAGE_W - MARGIN, y, paint(10f, muted, align = Paint.Align.RIGHT))
+            c.drawText("Present Date: ${fmtDate(now)}", PAGE_W - MARGIN, y, paint(10f, dark, bold = true, align = Paint.Align.RIGHT))
             if (userEmail.isNotBlank()) {
                 y += 14f
                 c.drawText(userEmail, MARGIN, y, paint(10f, muted))
@@ -308,13 +308,13 @@ object PdfUtils {
                     w.pending > 0 -> "Cash Pending"
                     else -> "Completed"
                 }
-                val dateMeta = buildString {
-                    if (w.createdAt > 0L) append("Added ${fmtPattern(w.createdAt, "dd MMM yy")}")
-                    if (w.finished && w.completedAt != null) {
-                        if (isNotEmpty()) append(" • ")
-                        append("Done ${fmtPattern(w.completedAt, "dd MMM yy")}")
-                    }
+                val addedStr = if (w.createdAt > 0L) "Added: ${fmtPattern(w.createdAt, "dd MMM yy")}" else ""
+                val completedStr = when {
+                    w.finished && w.completedAt != null -> "Done: ${fmtPattern(w.completedAt, "dd MMM yy")}"
+                    w.finished -> "Completed"
+                    else -> "Pending"
                 }
+                val dateMeta = if (addedStr.isNotEmpty()) "$addedStr • $completedStr" else completedStr
                 c.drawText("${idx + 1}", MARGIN + 6f, y + 12f, rowPaint)
                 c.drawText(trimToWidth("${w.title} • ${clientNameLookup(w)}", rowPaint, 198f), MARGIN + 26f, y + 12f, rowPaint)
                 c.drawText(trimToWidth(dateMeta, subPaint, 198f), MARGIN + 26f, y + 24f, subPaint)
