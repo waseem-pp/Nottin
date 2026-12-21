@@ -23,6 +23,20 @@ class HttpError extends Error { constructor(status, msg) { super(msg); this.stat
 const hash = (code, uid) => crypto.createHash("sha256").update(`${uid}:${code}`).digest("hex");
 
 const app = express();
+
+// Lets the iOS web app call this server from the browser (the Android app doesn't need this).
+// Safe for any site: every /api call still needs the user's own Firebase login token.
+app.use((req, res, next) => {
+  res.set({
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Max-Age": "86400",
+  });
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
+
 app.use(express.json());
 
 app.get("/", (_req, res) => res.send("Nottin server is running"));
